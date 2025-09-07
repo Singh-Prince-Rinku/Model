@@ -1,0 +1,9 @@
+Maximum hex characters found = 5516634
+Target length (rounded to multiple of 6) = 5516634
+Maximum number of .hex files in a folder = 1924
+
+image size = 1838878x1924
+
+Maximum hex characters found = 36132
+Target length (rounded to multiple of 6) = 36132
+Maximum number of .hex files in a folder = 1776
