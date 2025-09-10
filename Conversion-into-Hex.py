@@ -31,7 +31,7 @@ def process_main_folder(main_folder, output_folder):
 
 
 if __name__ == "__main__": 
-    main_folder ="/Users/91.prince/Prince's folders/Model/_smali_files"   # <- change this
+    main_folder ="/Users/91.prince/Prince's folders/Model/smali_part1"   # <- change this
     output_folder = "/Users/91.prince/Prince's folders/Model/Hexcode"       # <- will be created
 
     process_main_folder(main_folder, output_folder)

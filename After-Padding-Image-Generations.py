@@ -95,8 +95,8 @@ def normalize_and_build_images(root_folder, target_length, target_file_count, ou
 
 # ------------------ CONFIG ------------------
 root_folder = r"/Users/91.prince/Prince's folders/Model/Hexcode"
-target_length = 36132   # fixed length for each file (bytes)
-target_file_count = 1776   # number of rows (files) per folder
+target_length = 1291482   # fixed length for each file (bytes)
+target_file_count = 7407   # number of rows (files) per folder
 output_dir = "hex_pngs"
 # --------------------------------------------
 

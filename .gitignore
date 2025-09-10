@@ -2,6 +2,7 @@
 _smali_files/
 Hexcode/
 hex_pngs/
+smali_part1/
 *.png
 
 # Python

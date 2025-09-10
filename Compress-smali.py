@@ -1,70 +1,62 @@
 import os
 import re
 
-def normalize_smali_file(file_path: str):
-    """Normalize the .smali file contents and overwrite it."""
-    try:
-        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
-            lines = f.readlines()
-    except Exception as e:
-        print(f"Error reading {file_path}: {e}")
-        return
+def normalize_smali_file(file_path):
+    with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+        lines = f.readlines()
 
     cleaned_lines = []
     seen = set()
 
     for line in lines:
-        # Remove comments (anything after # or //)
+        # 1. Remove comments
         line = re.sub(r"#.*", "", line)
-        line = re.sub(r"//.*", "", line)
 
-        # Remove curly brackets
+        # 2. Remove registers (v0, v1, p0, etc.) and curly brackets
+        line = re.sub(r"\bv\d+\b", "", line)
+        line = re.sub(r"\bp\d+\b", "", line)
         line = line.replace("{", "").replace("}", "")
 
-        # Remove registers (v0, v1, p0, p1, etc.)
-        line = re.sub(r"\b[vp]\d+\b", "", line)
+        # 3. Remove unnecessary words (customize list)
+        unnecessary_words = ["const", "goto", "return", "line", "param"]
+        for word in unnecessary_words:
+            line = re.sub(rf"\b{word}\b", "", line)
 
-        # Remove single-length characters (isolated letters/numbers)
-        line = re.sub(r"\b\w\b", "", line)
+        # 4. Remove special characters except alphanumeric and underscore
+        line = re.sub(r"[^a-zA-Z0-9_\s]", " ", line)
 
-        # Remove unnecessary words (example: 'prologue', 'line', etc. – you can add more)
-        line = re.sub(r"\b(prologue|line|end|restart|source)\b", "", line, flags=re.IGNORECASE)
+        # 5. Remove single-length characters
+        line = re.sub(r"\b[a-zA-Z0-9]\b", "", line)
 
-        # Remove hyphen-connected words (e.g., abc-def → abcdef)
-        line = re.sub(r"(\w)-(\w)", r"\1\2", line)
+        # 6. Remove hyphen-connected words (e.g. "abc-def" → "abcdef")
+        line = line.replace("-", "")
 
-        # Remove special characters except dot and underscore
-        line = re.sub(r"[^a-zA-Z0-9._\s]", " ", line)
-
-        # Normalize spaces
+        # 7. Remove unnecessary spaces
         line = re.sub(r"\s+", " ", line).strip()
 
-        # Skip empty lines
-        if not line:
-            continue
-
-        # Remove duplicates
-        if line not in seen:
+        # 8. Skip duplicate lines
+        if line and line not in seen:
             seen.add(line)
             cleaned_lines.append(line)
 
-    try:
-        with open(file_path, "w", encoding="utf-8") as f:
-            f.write("\n".join(cleaned_lines))
-        print(f"Normalized: {file_path}")
-    except Exception as e:
-        print(f"Error writing {file_path}: {e}")
+    # 9. Final pass - remove any remaining special characters
+    final_text = "\n".join(cleaned_lines)
+    final_text = re.sub(r"[^a-zA-Z0-9_\s]", " ", final_text)
+
+    with open(file_path, "w", encoding="utf-8") as f:
+        f.write(final_text)
 
 
-def normalize_all_smali(root_folder: str):
-    """Walk through all subfolders and normalize .smali files."""
+def normalize_all_smali(root_folder):
     for subdir, _, files in os.walk(root_folder):
-        for filename in files:
-            if filename.endswith(".smali"):
-                file_path = os.path.join(subdir, filename)
+        for file in files:
+            if file.endswith(".smali"):
+                file_path = os.path.join(subdir, file)
+                print(f"Normalizing: {file_path}")
                 normalize_smali_file(file_path)
 
 
 if __name__ == "__main__":
-    main_folder = "/Users/91.prince/Prince's folders/Model/_smali_files"  # 🔹 Change this path
-    normalize_all_smali(main_folder)
+    root_folder = r"/Users/91.prince/Prince's folders/Model/smali_part1"
+    normalize_all_smali(root_folder)
+    print("✅ Normalization complete!")
